@@ -175,12 +175,12 @@ def cfg_get(cfg: dict, dotted: str, default=None):
 
 
 def http_get(session: requests.Session, url: str, *, params=None, headers=None,
-             timeout: int = 30, retries: int = 8) -> requests.Response:
+             timeout: int = 30, retries: int = 8, allow_redirects: bool = True) -> requests.Response:
     """GET avec back-off sur 429/5xx. Lève RuntimeError sur les autres erreurs."""
     last_error = ""
     for attempt in range(retries):
         try:
-            r = session.get(url, params=params, headers=headers, timeout=timeout)
+            r = session.get(url, params=params, headers=headers, timeout=timeout, allow_redirects=allow_redirects)
         except requests.RequestException as e:
             last_error = str(e)
             time.sleep(2 * 2 ** attempt)
@@ -248,10 +248,11 @@ class TwitterApiIoSource(TweetSource):
     """twitterapi.io — service tiers (non affilié à X), facturé par tweet renvoyé."""
     name = "twitterapi_io"
     BASE = "https://api.twitterapi.io"
+    KEY_ENV = "TWITTERAPI_IO_KEY"
 
     def __init__(self, api_key: str, min_interval_s: float = 0.0):
         if not api_key:
-            raise SystemExit("TWITTERAPI_IO_KEY manquant")
+            raise SystemExit(f"{self.KEY_ENV} manquant")
         self.session = requests.Session()
         self.session.headers.update({"X-API-Key": api_key, "User-Agent": USER_AGENT})
         self.min_interval_s = min_interval_s
@@ -262,7 +263,10 @@ class TwitterApiIoSource(TweetSource):
         if wait > 0:
             time.sleep(wait)
         self._last_call = time.time()
-        return http_get(self.session, self.BASE + path, params=params).json()
+        data = http_get(self.session, self.BASE + path, params=params, allow_redirects=False).json()
+        if not isinstance(data, dict) or data.get("status") == "error":
+            raise RuntimeError(f"{self.name} : échec de la recherche")
+        return data
 
     def search(self, query, *, since, query_type, max_pages):
         q = f"{query} -filter:retweets since_time:{int(since.timestamp())}"
@@ -324,6 +328,13 @@ class TwitterApiIoSource(TweetSource):
             is_reply=bool(t.get("isReply")), quoted_text=(quoted.get("text") or "") if isinstance(quoted, dict) else "",
             media_urls=media,
         )
+
+
+class BlipbirdSource(TwitterApiIoSource):
+    """Même format de recherche pour les publications et les profils."""
+    name = "blipbird"
+    BASE = "https://api.blipbird.com"
+    KEY_ENV = "BLIPBIRD_API_KEY"
 
 
 class XOfficialSource(TweetSource):
@@ -393,6 +404,9 @@ class XOfficialSource(TweetSource):
 
 def build_source(cfg: dict) -> TweetSource:
     name = os.getenv("TWEET_SOURCE") or cfg.get("source", "twitterapi_io")
+    if name == "blipbird":
+        return BlipbirdSource(os.getenv("BLIPBIRD_API_KEY", "").strip(),
+                              float(cfg_get(cfg, "twitterapi_io.min_interval_s", 0.0)))
     if name == "twitterapi_io":
         return TwitterApiIoSource(os.getenv("TWITTERAPI_IO_KEY", ""),
                                   float(cfg_get(cfg, "twitterapi_io.min_interval_s", 0.0)))
