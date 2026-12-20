@@ -7,7 +7,7 @@
   "llm_calls": 0,
   "llm_cost_usd": 0.0,
   "report": null,
-  "at": "2026-12-19T21:24:51.551461+00:00",
+  "at": "2026-12-20T05:09:59.557015+00:00",
   "query_errors": [
     "assistants: Échec GET https://api.twitterapi.io/twitter/tweet/advanced_search : HTTP 410: {\"status\":\"error\",\"code\":\"service_discontinued\",\"message\":\"Our API service has been permanently discontinued effective December 19, 2026. All renewals and auto-recharges are disabled. Refunds for eligible unused paid balan",
     "agents: Échec GET https://api.twitterapi.io/twitter/tweet/advanced_search : HTTP 410: {\"status\":\"error\",\"code\":\"service_discontinued\",\"message\":\"Our API service has been permanently discontinued effective December 19, 2026. All renewals and auto-recharges are disabled. Refunds for eligible unused paid balan",
