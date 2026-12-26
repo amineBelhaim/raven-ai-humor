@@ -31,7 +31,8 @@ Clés nécessaires :
 
 | Variable | Où l'obtenir |
 |---|---|
-| `TWITTERAPI_IO_KEY` | twitterapi.io → Dashboard (crédits gratuits de départ, puis paiement à l'usage) |
+| `BLIPBIRD_API_KEY` | Avec `TWEET_SOURCE=blipbird` uniquement. Recherche payante de publications et de profils, facturés séparément par résultat. |
+| `TWITTERAPI_IO_KEY` | Ancienne configuration, service arrêté. |
 | `ANTHROPIC_API_KEY` | platform.claude.com → API keys (prévoyez 5 $ de crédit) |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | facultatif : créez un bot avec @BotFather, envoyez-lui un message, puis lisez `chat.id` sur `https://api.telegram.org/bot<TOKEN>/getUpdates` |
 | `DISCORD_WEBHOOK_URL` | facultatif : Paramètres du salon → Intégrations → Webhooks |
@@ -56,8 +57,10 @@ Si vous connaissez déjà des comptes avec un avatar Raven, ajoutez-les dans `re
 
 1. Poussez le dossier sur un **dépôt privé** (les rapports et la base y sont commités).
    Un passage prend ~2-4 min ; 4 passages/jour ≈ 360-480 min/mois, sous les 2 000 min gratuites d'un compte Free.
-2. *Settings → Secrets and variables → Actions* : ajoutez `TWITTERAPI_IO_KEY`, `ANTHROPIC_API_KEY`
-   (+ Telegram/Discord si besoin).
+2. *Settings → Secrets and variables → Actions* : ajoutez `ANTHROPIC_API_KEY` et la clé de la source choisie
+   (+ Telegram/Discord si besoin). Pour Blipbird, définissez `TWEET_SOURCE=blipbird` et
+   transmettez le secret `BLIPBIRD_API_KEY` au processus dans votre workflow. Le workflow
+   `hunt.yml` fixe aussi explicitement la source, à adapter si vous l’utilisez.
 3. *Actions → raven-ai-humor → Run workflow* pour tester. Ensuite, ça tourne seul toutes les 6 h.
 
 Limite : GitHub ne garantit pas l'heure exacte des tâches planifiées (retards possibles, parfois de plusieurs heures).
